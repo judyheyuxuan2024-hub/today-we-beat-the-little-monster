@@ -1,0 +1,1987 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>今天也要把小怪打跑</title>
+  <style>
+    :root {
+      --bg: #fbf8f4;
+      --card: rgba(255, 255, 255, 0.9);
+      --text: #302e3a;
+      --muted: #8f8899;
+      --purple: #cdbdf7;
+      --purple-dark: #8b72d8;
+      --pink: #ffd4df;
+      --pink-dark: #e96d91;
+      --blue: #d5ecfb;
+      --blue-dark: #5b9ed8;
+      --yellow: #ffe2aa;
+      --yellow-dark: #e6a53d;
+      --green: #d4f4df;
+      --green-dark: #52b978;
+      --shadow: 0 14px 36px rgba(94, 84, 122, 0.12);
+      --soft-shadow: 0 8px 20px rgba(94, 84, 122, 0.1);
+      --radius: 22px;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      color: var(--text);
+      font-family: ui-rounded, "SF Pro Rounded", "Nunito", -apple-system,
+        BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB",
+        "Microsoft YaHei", sans-serif;
+      font-weight: 560;
+      background:
+        radial-gradient(circle at 8% 10%, #ffe4ed 0 16%, transparent 33%),
+        radial-gradient(circle at 90% 4%, #e2dcff 0 14%, transparent 32%),
+        radial-gradient(circle at 82% 85%, #dff7ee 0 18%, transparent 36%),
+        linear-gradient(135deg, #fffaf2, #f6f3ff 50%, #f4fbff);
+    }
+
+    button, input, select, textarea { font: inherit; }
+
+    button {
+      border: 0;
+      cursor: pointer;
+      transition: transform 0.18s ease, box-shadow 0.18s ease, opacity 0.18s ease;
+    }
+
+    button:hover { transform: translateY(-2px); }
+
+    .app {
+      width: min(1480px, calc(100% - 32px));
+      margin: 0 auto;
+      padding: 24px 0 36px;
+      display: grid;
+      grid-template-columns: 280px minmax(0, 1fr) 330px;
+      gap: 20px;
+    }
+
+    .sidebar, .main, .rightbar {
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+      min-width: 0;
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid rgba(255, 255, 255, 0.75);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      backdrop-filter: blur(16px);
+      transition: box-shadow 0.18s ease, transform 0.18s ease;
+    }
+
+    .card:hover { box-shadow: 0 18px 42px rgba(94, 84, 122, 0.16); }
+
+    .section { padding: 20px; }
+    .brand { padding: 24px 20px; }
+    .brand h1 { margin: 0; font-size: 27px; line-height: 1.18; letter-spacing: 0.02em; font-weight: 860; }
+    .brand p { margin: 10px 0 0; color: var(--muted); font-weight: 720; }
+
+    .section-title {
+      margin: 0 0 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      font-size: 18px;
+      font-weight: 850;
+    }
+
+    .small { color: var(--muted); font-size: 13px; font-weight: 700; }
+    .hero-card { display: grid; gap: 14px; }
+
+    .avatar {
+      width: 132px;
+      height: 132px;
+      margin: 0 auto;
+      position: relative;
+      border-radius: 42px;
+      background:
+        radial-gradient(circle at 62% 26%, rgba(255,255,255,0.9) 0 14%, transparent 15%),
+        linear-gradient(145deg, #fff, #f2edff);
+      box-shadow: inset 0 -10px 18px rgba(139, 114, 216, 0.1), var(--soft-shadow);
+      overflow: hidden;
+    }
+
+    .avatar-girl {
+      position: absolute;
+      left: 50%;
+      bottom: 20px;
+      width: 72px;
+      height: 86px;
+      transform: translateX(-50%);
+    }
+
+    .avatar-girl::before {
+      content: "";
+      position: absolute;
+      left: 14px;
+      top: 0;
+      width: 44px;
+      height: 44px;
+      border-radius: 45% 45% 48% 48%;
+      background: #ffe0c2;
+      box-shadow: 0 -12px 0 3px #3d3440, inset 0 -3px 0 rgba(210, 135, 100, 0.16);
+      z-index: 2;
+    }
+
+    .avatar-girl::after {
+      content: "";
+      position: absolute;
+      left: 20px;
+      top: 50px;
+      width: 32px;
+      height: 34px;
+      border-radius: 18px 18px 12px 12px;
+      background: linear-gradient(180deg, var(--hero-accent, #ff9fbd), #fff);
+      box-shadow: 0 8px 18px rgba(139, 114, 216, 0.18);
+    }
+
+    .face-eye {
+      position: absolute;
+      top: 18px;
+      width: 5px;
+      height: 7px;
+      border-radius: 50%;
+      background: #302637;
+      z-index: 3;
+    }
+
+    .face-eye.left { left: 27px; }
+    .face-eye.right { right: 27px; }
+
+    .face-smile {
+      position: absolute;
+      left: 31px;
+      top: 29px;
+      width: 12px;
+      height: 6px;
+      border-bottom: 2px solid #9f5f54;
+      border-radius: 0 0 12px 12px;
+      z-index: 3;
+    }
+
+    .hair-bun {
+      position: absolute;
+      top: 9px;
+      width: 18px;
+      height: 20px;
+      border-radius: 50%;
+      background: #3d3440;
+      z-index: 1;
+    }
+
+    .hair-bun.left { left: 8px; }
+    .hair-bun.right { right: 8px; }
+
+    .avatar-prop {
+      position: absolute;
+      right: 14px;
+      top: 18px;
+      width: 34px;
+      height: 34px;
+      border-radius: 14px;
+      display: grid;
+      place-items: center;
+      background: rgba(255,255,255,0.78);
+      color: var(--hero-accent, #ff9fbd);
+      font-size: 22px;
+      font-weight: 900;
+      box-shadow: var(--soft-shadow);
+      z-index: 4;
+    }
+
+    .avatar-weapon {
+      position: absolute;
+      left: 18px;
+      bottom: 17px;
+      width: 46px;
+      height: 7px;
+      border-radius: 999px;
+      background: #9b91b2;
+      transform: rotate(-38deg);
+      box-shadow: 34px 0 0 -1px #f8f5ff;
+      z-index: 5;
+    }
+
+    .role-select { display: grid; gap: 8px; }
+
+    .role-select select, .input, textarea {
+      width: 100%;
+      border: 1px solid #eee8f7;
+      background: rgba(255, 255, 255, 0.8);
+      color: var(--text);
+      border-radius: 14px;
+      padding: 11px 12px;
+      outline: none;
+    }
+
+    textarea { min-height: 190px; resize: vertical; line-height: 1.6; }
+
+    .level-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 8px;
+      font-weight: 800;
+    }
+
+    .bar {
+      height: 12px;
+      border-radius: 999px;
+      background: #eeeaf4;
+      overflow: hidden;
+    }
+
+    .bar > span {
+      display: block;
+      height: 100%;
+      width: 0%;
+      border-radius: inherit;
+      transition: width 0.35s ease;
+    }
+
+    .exp-bar > span { background: linear-gradient(90deg, var(--purple), var(--pink)); }
+    .quote { display: grid; gap: 12px; }
+    .quote-text { margin: 0; line-height: 1.7; font-weight: 700; }
+
+    .soft-btn, .primary-btn, .icon-btn, .danger-btn {
+      border-radius: 999px;
+      padding: 10px 14px;
+      font-weight: 800;
+    }
+
+    .soft-btn { background: #f2edff; color: var(--purple-dark); }
+
+    .primary-btn {
+      background: linear-gradient(135deg, #a994f0, #ff9fbd);
+      color: white;
+      box-shadow: 0 10px 20px rgba(139, 114, 216, 0.22);
+    }
+
+    .danger-btn { background: #fff0f3; color: #d95a78; }
+
+    .icon-btn {
+      width: 34px;
+      height: 34px;
+      padding: 0;
+      display: inline-grid;
+      place-items: center;
+      background: rgba(255, 255, 255, 0.78);
+      color: inherit;
+      box-shadow: var(--soft-shadow);
+    }
+
+    .monster-card { padding: 22px; overflow: hidden; position: relative; }
+
+    .monster-grid {
+      display: grid;
+      grid-template-columns: auto 1fr;
+      gap: 18px;
+      align-items: center;
+    }
+
+    .monster {
+      width: 122px;
+      height: 112px;
+      border-radius: 46% 46% 42% 42%;
+      position: relative;
+      background:
+        radial-gradient(circle at 38% 42%, #342d3d 0 4px, transparent 5px),
+        radial-gradient(circle at 64% 42%, #342d3d 0 4px, transparent 5px),
+        radial-gradient(circle at 51% 60%, #ffffff 0 5px, transparent 6px),
+        linear-gradient(145deg, var(--monster-a, #cdbdf7), var(--monster-b, #ffd4df));
+      box-shadow: inset 0 -12px 20px rgba(74, 55, 120, 0.12), var(--soft-shadow);
+      transform-origin: center;
+    }
+
+    .monster::before,
+    .monster::after {
+      content: "";
+      position: absolute;
+      top: -13px;
+      width: 28px;
+      height: 38px;
+      border-radius: 18px 18px 4px 18px;
+      background: var(--monster-a, #cdbdf7);
+      box-shadow: inset 0 -6px 10px rgba(74, 55, 120, 0.1);
+    }
+
+    .monster::before { left: 18px; transform: rotate(-18deg); }
+    .monster::after { right: 18px; transform: scaleX(-1) rotate(-18deg); }
+
+    .monster-mouth {
+      position: absolute;
+      left: 50%;
+      top: 63px;
+      width: 24px;
+      height: 12px;
+      transform: translateX(-50%);
+      border-bottom: 3px solid rgba(52, 45, 61, 0.7);
+      border-radius: 0 0 20px 20px;
+    }
+
+    .monster-cheek {
+      position: absolute;
+      top: 55px;
+      width: 14px;
+      height: 8px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.45);
+    }
+
+    .monster-cheek.left { left: 20px; }
+    .monster-cheek.right { right: 20px; }
+
+    .monster.hit { animation: shake 0.38s ease; }
+
+    @keyframes shake {
+      0%, 100% { transform: rotate(0deg) translateX(0); }
+      20% { transform: rotate(-5deg) translateX(-4px); }
+      45% { transform: rotate(5deg) translateX(5px); }
+      70% { transform: rotate(-3deg) translateX(-3px); }
+    }
+
+    .monster-info h2 { margin: 0 0 8px; font-size: 24px; }
+
+    .hp-bar {
+      height: 18px;
+      background: #f2eaf0;
+      border-radius: 999px;
+      overflow: hidden;
+      box-shadow: inset 0 2px 5px rgba(0, 0, 0, 0.06);
+    }
+
+    .hp-bar > span {
+      display: block;
+      height: 100%;
+      width: 100%;
+      background: linear-gradient(90deg, #ff8baa, #ffd36d);
+      border-radius: inherit;
+      transition: width 0.45s ease;
+    }
+
+    .victory {
+      margin-top: 12px;
+      display: none;
+      padding: 12px 14px;
+      border-radius: 16px;
+      background: #fff4cf;
+      color: #996614;
+      font-weight: 900;
+    }
+
+    .victory.show { display: block; }
+
+    .task-form {
+      display: grid;
+      grid-template-columns: minmax(180px, 1fr) 140px 190px auto;
+      gap: 10px;
+      align-items: center;
+    }
+
+    .task-list { display: grid; gap: 10px; }
+
+    .task-item {
+      display: grid;
+      grid-template-columns: auto 1fr auto auto;
+      gap: 10px;
+      align-items: center;
+      padding: 12px;
+      border-radius: 18px;
+      background: rgba(255, 255, 255, 0.68);
+      border: 1px solid #f0eaf8;
+    }
+
+    .task-item.flash { animation: flash 0.48s ease; }
+
+    @keyframes flash {
+      0% { background: #fff; }
+      50% { background: #fff1be; }
+      100% { background: rgba(255, 255, 255, 0.68); }
+    }
+
+    .task-main { min-width: 0; }
+    .task-name { font-weight: 800; word-break: break-word; }
+    .task-item.done .task-name { color: #aaa3b5; text-decoration: line-through; }
+
+    .tags { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
+
+    .tag {
+      display: inline-flex;
+      align-items: center;
+      border-radius: 999px;
+      padding: 4px 8px;
+      font-size: 12px;
+      font-weight: 800;
+      background: #f5f0fb;
+    }
+
+    .tag.work { background: #ffe8bd; color: #a66c10; }
+    .tag.study { background: #eadfff; color: #7657c9; }
+    .tag.life { background: #e1f2ff; color: #377fb7; }
+    .tag.health { background: #ddf8e7; color: #2f8f55; }
+    .tag.other { background: #ffe0eb; color: #bc5473; }
+
+    .empty {
+      padding: 18px;
+      text-align: center;
+      color: var(--muted);
+      background: rgba(255, 255, 255, 0.55);
+      border-radius: 18px;
+      font-weight: 700;
+    }
+
+    input[type="checkbox"] {
+      width: 20px;
+      height: 20px;
+      accent-color: var(--purple-dark);
+      cursor: pointer;
+    }
+
+    .focus-title {
+      display: flex;
+      align-items: end;
+      justify-content: space-between;
+      gap: 16px;
+      margin: 6px 2px -2px;
+    }
+
+    .focus-title h2 {
+      margin: 0;
+      font-size: 24px;
+      font-weight: 900;
+      letter-spacing: 0.01em;
+    }
+
+    .focus-title p { margin: 6px 0 0; }
+
+    .quadrant-board {
+      overflow: hidden;
+      padding: 0;
+      border-radius: 28px;
+      box-shadow: 0 22px 54px rgba(97, 87, 125, 0.16);
+    }
+
+    .quadrant-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      background: rgba(255, 255, 255, 0.35);
+    }
+
+    .quad {
+      min-height: 300px;
+      padding: 28px 26px;
+      border-right: 1px solid rgba(130, 120, 150, 0.12);
+      border-bottom: 1px solid rgba(130, 120, 150, 0.12);
+    }
+
+    .quad:nth-child(2n) { border-right: 0; }
+    .quad:nth-child(n+3) { border-bottom: 0; }
+
+    .quad-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 18px;
+      font-size: 22px;
+      font-weight: 900;
+    }
+
+    .quad-title { display: flex; align-items: center; gap: 8px; }
+
+    .quad-mark {
+      width: 32px;
+      height: 32px;
+      display: grid;
+      place-items: center;
+      border-radius: 50%;
+      color: #fff;
+      font-size: 15px;
+      font-weight: 900;
+    }
+
+    .q1 .quad-mark { background: var(--pink-dark); }
+    .q2 .quad-mark { background: var(--yellow-dark); }
+    .q3 .quad-mark { background: var(--blue-dark); }
+    .q4 .quad-mark { background: var(--green-dark); }
+    .q1 { background: rgba(255, 212, 223, 0.24); }
+    .q2 { background: rgba(255, 226, 170, 0.24); }
+    .q3 { background: rgba(213, 236, 251, 0.28); }
+    .q4 { background: rgba(212, 244, 223, 0.28); }
+
+    .quad-task {
+      display: grid;
+      grid-template-columns: auto 1fr auto;
+      gap: 8px;
+      align-items: start;
+      margin: 14px 0;
+      font-size: 18px;
+      font-weight: 800;
+      color: #625d6d;
+    }
+
+    .quad-task.done span { color: #aaa3b5; text-decoration: line-through; }
+
+    .quad-delete {
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      display: grid;
+      place-items: center;
+      background: rgba(255, 255, 255, 0.68);
+      color: #b7afc2;
+      font-weight: 900;
+      line-height: 1;
+    }
+
+    .quad-delete:hover {
+      color: #d95a78;
+      background: #fff0f3;
+    }
+
+    .habit-form {
+      display: grid;
+      grid-template-columns: 1fr 0.8fr 0.8fr auto;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .habit-list { display: grid; gap: 10px; }
+
+    .habit-card {
+      padding: 12px;
+      border-radius: 18px;
+      background: rgba(255, 255, 255, 0.68);
+      border: 1px solid #f0eaf8;
+    }
+
+    .habit-top {
+      display: flex;
+      justify-content: space-between;
+      gap: 10px;
+      align-items: flex-start;
+    }
+
+    .habit-name { font-weight: 900; }
+    .habit-actions { display: flex; gap: 6px; flex-wrap: wrap; justify-content: flex-end; }
+
+    .tiny-btn {
+      border-radius: 999px;
+      padding: 7px 9px;
+      font-size: 12px;
+      font-weight: 900;
+      background: #f4efff;
+      color: var(--purple-dark);
+    }
+
+    .tiny-btn.done { background: #def8e7; color: var(--green-dark); }
+
+    .calendar {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 6px;
+      text-align: center;
+      font-weight: 800;
+    }
+
+    .calendar div {
+      padding: 7px 0;
+      border-radius: 10px;
+      background: #f5f1fb;
+      color: #7e778c;
+      font-size: 12px;
+    }
+
+    .calendar .today { background: #22202a; color: #fff; }
+
+    .overview { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin-top: 12px; }
+    .mini-stat { padding: 12px; border-radius: 16px; background: rgba(255,255,255,0.7); }
+    .mini-stat b { display: block; font-size: 24px; margin-top: 4px; }
+
+    .week-bars {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 10px;
+      align-items: end;
+      min-height: 150px;
+      margin-top: 10px;
+    }
+
+    .day-bar {
+      display: grid;
+      grid-template-rows: 1fr auto auto;
+      gap: 6px;
+      align-items: end;
+      text-align: center;
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 800;
+    }
+
+    .bar-col {
+      width: 100%;
+      min-height: 8px;
+      border-radius: 12px 12px 6px 6px;
+      background: linear-gradient(180deg, #bcaafa, #ffd0dc);
+      transition: height 0.35s ease;
+    }
+
+    .week-summary {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 10px;
+      margin-top: 16px;
+    }
+
+    .summary-card { border-radius: 18px; padding: 14px; background: rgba(255, 255, 255, 0.65); }
+    .summary-card b { display: block; margin-top: 6px; font-size: 20px; }
+
+    .toast-wrap {
+      position: fixed;
+      top: 18px;
+      right: 18px;
+      z-index: 50;
+      display: grid;
+      gap: 10px;
+      max-width: min(380px, calc(100vw - 36px));
+    }
+
+    .toast {
+      padding: 13px 16px;
+      border-radius: 18px;
+      background: rgba(255, 255, 255, 0.94);
+      box-shadow: var(--shadow);
+      border: 1px solid rgba(255,255,255,0.8);
+      font-weight: 800;
+      animation: toastIn 0.25s ease;
+    }
+
+    @keyframes toastIn {
+      from { opacity: 0; transform: translateY(-8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .confetti {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      overflow: hidden;
+      z-index: 45;
+    }
+
+    .confetti span {
+      position: absolute;
+      top: -30px;
+      animation: fall 1.9s ease forwards;
+      font-size: 22px;
+    }
+
+    @keyframes fall {
+      to { transform: translateY(calc(100vh + 60px)) rotate(360deg); opacity: 0; }
+    }
+
+    .modal-mask {
+      position: fixed;
+      inset: 0;
+      display: none;
+      place-items: center;
+      padding: 20px;
+      background: rgba(55, 50, 70, 0.25);
+      z-index: 40;
+    }
+
+    .modal-mask.show { display: grid; }
+    .modal { width: min(460px, 100%); padding: 20px; }
+    .modal-actions { display: flex; justify-content: flex-end; gap: 10px; margin-top: 12px; }
+
+    @media (max-width: 1180px) {
+      .app { grid-template-columns: 260px minmax(0, 1fr); }
+      .rightbar { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+
+    @media (max-width: 820px) {
+      .app { width: min(100% - 20px, 720px); grid-template-columns: 1fr; padding-top: 12px; }
+      .rightbar { display: flex; }
+      .monster-grid { grid-template-columns: 1fr; text-align: center; }
+      .monster { margin: 0 auto; }
+      .focus-title { align-items: flex-start; flex-direction: column; }
+      .focus-title h2 { font-size: 22px; }
+      .task-form, .habit-form { grid-template-columns: 1fr; }
+      .task-item { grid-template-columns: auto 1fr auto; }
+      .task-item .danger-btn { grid-column: 2 / -1; justify-self: end; }
+      .quadrant-grid, .week-summary { grid-template-columns: 1fr; }
+      .quad { border-right: 0; border-bottom: 1px solid rgba(130, 120, 150, 0.12); }
+      .quad:last-child { border-bottom: 0; }
+    }
+
+    /* Compact dashboard layout */
+    body { font-size: 14px; }
+
+    .dashboard {
+      width: min(1500px, calc(100% - 28px));
+      min-height: 100vh;
+      padding: 14px 0 18px;
+      display: grid;
+      grid-template-columns: 1fr;
+      grid-template-rows: auto auto minmax(0, 1fr) auto;
+      gap: 12px;
+    }
+
+    .dashboard .card { border-radius: 20px; }
+    .dashboard .section { padding: 14px; }
+
+    .top-dashboard {
+      padding: 14px 16px;
+      display: grid;
+      grid-template-columns: minmax(220px, 0.78fr) minmax(440px, 1.5fr) 230px;
+      gap: 16px;
+      align-items: center;
+    }
+
+    .compact-brand { padding: 0; }
+    .compact-brand h1 { font-size: 22px; line-height: 1.15; }
+    .compact-brand p { margin-top: 7px; font-size: 13px; line-height: 1.45; }
+
+    .compact-monster {
+      padding: 0;
+      display: grid;
+      grid-template-columns: auto 1fr;
+      gap: 14px;
+      align-items: center;
+      box-shadow: none;
+      border: 0;
+      background: transparent;
+    }
+
+    .compact-monster:hover { box-shadow: none; }
+    .compact-monster .monster { width: 86px; height: 78px; }
+    .compact-monster .monster::before,
+    .compact-monster .monster::after {
+      top: -9px;
+      width: 20px;
+      height: 28px;
+    }
+    .compact-monster .monster-info h2 { font-size: 18px; margin: 0; }
+    .monster-title-row {
+      display: flex;
+      justify-content: space-between;
+      gap: 10px;
+      align-items: center;
+    }
+    .mini-change { padding: 7px 10px; font-size: 12px; white-space: nowrap; }
+    .hp-bar { height: 13px; margin-top: 7px; }
+    .victory { margin-top: 7px; padding: 8px 10px; font-size: 13px; }
+
+    .hero-top {
+      display: grid;
+      grid-template-columns: 112px 1fr;
+      grid-template-rows: auto auto auto auto;
+      gap: 7px 10px;
+      align-items: center;
+    }
+
+    .hero-top .avatar {
+      grid-row: 1 / 5;
+      width: 112px;
+      height: 122px;
+      border-radius: 30px;
+    }
+
+    .hero-top .avatar-girl {
+      width: 48px;
+      height: 58px;
+      bottom: 9px;
+    }
+
+    .hero-top .avatar-girl::before {
+      left: 9px;
+      width: 30px;
+      height: 30px;
+      box-shadow: 0 -8px 0 2px #3d3440, inset 0 -3px 0 rgba(210, 135, 100, 0.16);
+    }
+
+    .hero-top .avatar-girl::after {
+      left: 13px;
+      top: 35px;
+      width: 22px;
+      height: 22px;
+    }
+
+    .hero-top .hair-bun {
+      top: 6px;
+      width: 12px;
+      height: 14px;
+    }
+
+    .hero-top .hair-bun.left { left: 5px; }
+    .hero-top .hair-bun.right { right: 5px; }
+    .hero-top .face-eye { top: 12px; width: 4px; height: 5px; }
+    .hero-top .face-eye.left { left: 18px; }
+    .hero-top .face-eye.right { right: 18px; }
+    .hero-top .face-smile { left: 20px; top: 20px; width: 9px; height: 5px; }
+    .hero-top .avatar-prop {
+      right: 8px;
+      top: 8px;
+      width: 22px;
+      height: 22px;
+      border-radius: 9px;
+      font-size: 13px;
+    }
+    .hero-top .avatar-weapon {
+      left: 10px;
+      bottom: 10px;
+      width: 30px;
+      height: 5px;
+      box-shadow: 22px 0 0 -1px #f8f5ff;
+    }
+
+    .hero-top select {
+      min-width: 0;
+      border: 1px solid #eee8f7;
+      background: rgba(255,255,255,0.78);
+      border-radius: 12px;
+      padding: 8px 9px;
+      outline: none;
+      font-size: 13px;
+    }
+
+    .hero-top .level-row { font-size: 12px; gap: 6px; }
+    .hero-top .bar { height: 8px; }
+
+    .person {
+      position: absolute;
+      left: 50%;
+      bottom: 8px;
+      width: 70px;
+      height: 104px;
+      transform: translateX(-50%) scale(var(--growth-scale, 1));
+      transform-origin: bottom center;
+    }
+
+    .person.stage-1 { --growth-scale: 0.84; --body-h: 32px; --leg-h: 22px; }
+    .person.stage-2 { --growth-scale: 0.92; --body-h: 36px; --leg-h: 25px; }
+    .person.stage-3 { --growth-scale: 1; --body-h: 40px; --leg-h: 29px; }
+    .person.stage-4 { --growth-scale: 1.06; --body-h: 44px; --leg-h: 32px; }
+    .person.stage-5 { --growth-scale: 1.12; --body-h: 48px; --leg-h: 35px; }
+
+    .person-hair {
+      position: absolute;
+      left: 8px;
+      top: 0;
+      width: 54px;
+      height: 50px;
+      border-radius: 28px 28px 24px 24px;
+      background: #322d35;
+      box-shadow: 0 6px 0 #322d35;
+      z-index: 2;
+    }
+
+    .person-hair::before,
+    .person-hair::after {
+      content: "";
+      position: absolute;
+      bottom: -10px;
+      width: 18px;
+      height: 28px;
+      border-radius: 0 0 18px 18px;
+      background: #322d35;
+    }
+
+    .person-hair::before { left: -3px; transform: rotate(12deg); }
+    .person-hair::after { right: -3px; transform: rotate(-12deg); }
+    .stage-4 .person-hair,
+    .stage-5 .person-hair { height: 56px; box-shadow: 0 13px 0 #322d35; }
+
+    .person-face {
+      position: absolute;
+      left: 14px;
+      top: 12px;
+      width: 42px;
+      height: 42px;
+      border-radius: 45% 45% 48% 48%;
+      background: #ffe1c6;
+      box-shadow: inset 0 -3px 0 rgba(205, 128, 105, 0.14);
+      z-index: 3;
+    }
+
+    .person-face::before {
+      content: "";
+      position: absolute;
+      left: 10px;
+      top: 16px;
+      width: 6px;
+      height: 8px;
+      border-radius: 50%;
+      background: #272330;
+      box-shadow: 16px 0 0 #272330;
+    }
+
+    .person-face::after {
+      content: "";
+      position: absolute;
+      left: 16px;
+      top: 28px;
+      width: 12px;
+      height: 6px;
+      border-bottom: 2px solid #9d6156;
+      border-radius: 0 0 12px 12px;
+    }
+
+    .person-blush {
+      position: absolute;
+      top: 34px;
+      left: 18px;
+      width: 8px;
+      height: 5px;
+      border-radius: 50%;
+      background: #ffb5bd;
+      box-shadow: 26px 0 0 #ffb5bd;
+      z-index: 4;
+    }
+
+    .person-clip {
+      position: absolute;
+      right: 6px;
+      top: 12px;
+      width: 20px;
+      height: 7px;
+      border-radius: 999px;
+      background: var(--outfit-trim, #ff9fbd);
+      transform: rotate(-18deg);
+      z-index: 5;
+    }
+
+    .person-body {
+      position: absolute;
+      left: 18px;
+      top: 54px;
+      width: 34px;
+      height: var(--body-h, 38px);
+      border-radius: 18px 18px 13px 13px;
+      background: linear-gradient(180deg, var(--outfit-main, #ffc3d6), var(--outfit-soft, #fff0f5));
+      z-index: 2;
+    }
+
+    .person-body::before,
+    .person-body::after {
+      content: "";
+      position: absolute;
+      top: 7px;
+      width: 23px;
+      height: 9px;
+      border-radius: 999px;
+      background: var(--outfit-main, #ffc3d6);
+      z-index: -1;
+    }
+
+    .person-body::before { left: -18px; transform: rotate(-32deg); }
+    .person-body::after { right: -18px; transform: rotate(32deg); }
+
+    .person-legs {
+      position: absolute;
+      left: 25px;
+      top: calc(52px + var(--body-h, 38px));
+      width: 20px;
+      height: var(--leg-h, 28px);
+      z-index: 1;
+    }
+
+    .person-legs::before,
+    .person-legs::after {
+      content: "";
+      position: absolute;
+      top: 0;
+      width: 7px;
+      height: var(--leg-h, 28px);
+      border-radius: 999px;
+      background: #ffd9c0;
+    }
+
+    .person-legs::before { left: 1px; }
+    .person-legs::after { right: 1px; }
+
+    .person-shoes {
+      position: absolute;
+      left: 19px;
+      bottom: 0;
+      width: 15px;
+      height: 7px;
+      border-radius: 999px;
+      background: #ffffff;
+      box-shadow: 18px 0 0 #ffffff, 0 2px 0 #302e3a, 18px 2px 0 #302e3a;
+      z-index: 4;
+    }
+
+    .person-accessory {
+      position: absolute;
+      right: 2px;
+      top: 46px;
+      width: 22px;
+      height: 22px;
+      display: grid;
+      place-items: center;
+      border-radius: 10px;
+      background: rgba(255,255,255,0.78);
+      color: var(--outfit-trim, #ff9fbd);
+      font-size: 12px;
+      font-weight: 900;
+      z-index: 6;
+      box-shadow: var(--soft-shadow);
+    }
+
+    .habits-strip .section-title { margin: 0; font-size: 16px; white-space: nowrap; }
+    .strip-head {
+      display: grid;
+      grid-template-columns: auto 1fr;
+      gap: 12px;
+      align-items: center;
+      margin-bottom: 10px;
+    }
+    .habits-strip .habit-form {
+      margin: 0;
+      grid-template-columns: minmax(130px, 1fr) 100px 118px auto;
+      gap: 7px;
+    }
+    .habits-strip .input { padding: 8px 9px; font-size: 13px; border-radius: 12px; }
+    .habits-strip .primary-btn { padding: 8px 12px; }
+    .habits-strip .habit-list {
+      display: grid;
+      grid-template-columns: repeat(6, minmax(145px, 1fr));
+      gap: 8px;
+    }
+    .habits-strip .habit-card { padding: 9px; border-radius: 15px; }
+    .habits-strip .habit-top { display: grid; gap: 8px; }
+    .habits-strip .habit-name { font-size: 13px; }
+    .habits-strip .habit-actions { justify-content: flex-start; gap: 5px; }
+    .habits-strip .tiny-btn { padding: 6px 8px; font-size: 11px; }
+
+    .board-layout {
+      min-height: 0;
+      display: grid;
+      grid-template-columns: 330px minmax(0, 1fr);
+      gap: 12px;
+    }
+
+    .month-panel {
+      min-height: 0;
+      display: flex;
+      flex-direction: column;
+    }
+    .month-panel .section-title { font-size: 16px; margin-bottom: 10px; }
+    .plan-date-box {
+      display: grid;
+      gap: 8px;
+      margin-bottom: 10px;
+      padding: 10px;
+      border-radius: 14px;
+      background: rgba(255, 255, 255, 0.62);
+    }
+
+    .plan-date-row {
+      display: grid;
+      grid-template-columns: 1fr auto auto;
+      gap: 6px;
+      align-items: center;
+    }
+
+    .plan-date-row input {
+      min-width: 0;
+      border: 1px solid #eee8f7;
+      background: rgba(255,255,255,0.86);
+      border-radius: 11px;
+      padding: 8px 9px;
+      outline: none;
+      font-size: 13px;
+      color: var(--text);
+    }
+
+    .date-pill {
+      border-radius: 999px;
+      padding: 7px 9px;
+      background: #f2edff;
+      color: var(--purple-dark);
+      font-size: 12px;
+      font-weight: 850;
+      white-space: nowrap;
+    }
+
+    .calendar .selected {
+      outline: 2px solid var(--purple-dark);
+      outline-offset: 1px;
+      background: #f2edff;
+      color: var(--purple-dark);
+    }
+
+    .calendar { gap: 5px; }
+    .calendar div {
+      padding: 8px 0;
+      border-radius: 10px;
+      font-size: 12px;
+    }
+    .overview {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px;
+      margin-top: 10px;
+    }
+    .mini-stat { padding: 10px; border-radius: 14px; }
+    .mini-stat b { font-size: 20px; margin-top: 2px; }
+
+    .board-main {
+      min-width: 0;
+      min-height: 0;
+      display: grid;
+      grid-template-rows: auto auto minmax(0, 1fr);
+      gap: 10px;
+    }
+
+    .add-task-card { padding: 12px; }
+    .add-task-card .task-form {
+      grid-template-columns: minmax(180px, 1fr) 112px 150px auto;
+      gap: 8px;
+    }
+    .add-task-card .input { padding: 9px 10px; font-size: 13px; border-radius: 12px; }
+    .add-task-card .primary-btn { padding: 9px 13px; }
+
+    .focus-title {
+      margin: 0 2px;
+      align-items: center;
+    }
+    .focus-title h2 { font-size: 19px; }
+    .focus-title p { margin-top: 3px; font-size: 12px; }
+
+    .quadrant-board { min-height: 0; border-radius: 22px; }
+    .quadrant-grid { height: 100%; min-height: 390px; }
+    .quad {
+      min-height: 195px;
+      padding: 18px;
+    }
+    .quad-head {
+      margin-bottom: 12px;
+      font-size: 18px;
+    }
+    .quad-mark {
+      width: 26px;
+      height: 26px;
+      font-size: 12px;
+    }
+    .quad-task {
+      margin: 9px 0;
+      font-size: 15px;
+      line-height: 1.35;
+    }
+    .quad-task input[type="checkbox"] { width: 18px; height: 18px; }
+
+    .week-card { padding: 13px 16px; }
+    .week-card .section-title { margin-bottom: 8px; font-size: 16px; }
+    .week-dashboard {
+      display: grid;
+      grid-template-columns: minmax(420px, 1fr) 480px;
+      gap: 14px;
+      align-items: center;
+    }
+    .week-bars {
+      min-height: 92px;
+      margin: 0;
+      gap: 8px;
+    }
+    .bar-col { max-height: 76px; }
+    .week-summary {
+      margin: 0;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 8px;
+    }
+    .summary-card { padding: 11px; border-radius: 15px; }
+    .summary-card b { font-size: 18px; margin-top: 3px; }
+
+    .soft-btn, .primary-btn, .icon-btn, .danger-btn { font-size: 13px; }
+    .tag { font-size: 11px; padding: 4px 7px; }
+
+    @media (max-width: 1100px) {
+      .top-dashboard { grid-template-columns: 1fr; }
+      .hero-top { max-width: 280px; }
+      .strip-head,
+      .board-layout,
+      .week-dashboard { grid-template-columns: 1fr; }
+      .habits-strip .habit-list { grid-template-columns: repeat(2, minmax(145px, 1fr)); }
+      .quadrant-grid { min-height: 0; }
+    }
+
+    @media (max-width: 720px) {
+      .dashboard { width: min(100% - 16px, 680px); }
+      .habits-strip .habit-form,
+      .add-task-card .task-form { grid-template-columns: 1fr; }
+      .quadrant-grid { grid-template-columns: 1fr; }
+      .habits-strip .habit-list { grid-template-columns: 1fr; }
+      .week-summary { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+  </style>
+</head>
+<body>
+  <div class="toast-wrap" id="toastWrap"></div>
+  <div class="confetti" id="confetti"></div>
+
+  <div class="modal-mask" id="quickModal">
+    <div class="modal card">
+      <h3 class="section-title">快速添加任务</h3>
+      <input class="input" id="quickTaskName" placeholder="写下要打掉的小任务" />
+      <div class="modal-actions">
+        <button class="soft-btn" id="cancelQuick">取消</button>
+        <button class="primary-btn" id="saveQuick">添加</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="app dashboard">
+    <section class="card top-dashboard">
+      <div class="brand compact-brand">
+        <h1>今天也要把小怪打跑</h1>
+        <p id="quoteText"></p>
+      </div>
+
+      <div class="monster-card compact-monster">
+        <div class="monster" id="monsterEmoji">
+          <span class="monster-cheek left"></span>
+          <span class="monster-cheek right"></span>
+          <span class="monster-mouth"></span>
+        </div>
+        <div class="monster-info">
+          <div class="monster-title-row">
+            <h2 id="monsterName">拖延怪</h2>
+            <button class="soft-btn mini-change" id="changeQuote">换句能量</button>
+          </div>
+          <div class="small" id="monsterMeta">HP 100 / 100</div>
+          <div class="hp-bar"><span id="hpBar"></span></div>
+          <div class="victory" id="victoryText">今日任务全部完成！你把小怪打跑啦！🎉</div>
+        </div>
+      </div>
+
+      <div class="hero-top">
+        <div class="avatar" id="heroAvatar"></div>
+        <select id="roleSelect" aria-label="选择角色形象">
+          <option value="sunny">元气少女</option>
+          <option value="magic">魔法少女</option>
+          <option value="cool">甜酷战士</option>
+          <option value="bear">奶油小熊装</option>
+        </select>
+        <select id="outfitSelect" aria-label="选择衣服">
+          <option value="pinkDress">粉粉小裙子</option>
+          <option value="mintCape">薄荷披风</option>
+          <option value="blueUniform">浅蓝制服</option>
+          <option value="bearSuit">奶油小熊装</option>
+          <option value="starRobe">星星魔法袍</option>
+        </select>
+        <div class="level-row">
+          <span id="levelName">Lv.1 新手冒险家</span>
+          <span id="expText">0 / 60 EXP</span>
+        </div>
+        <div class="bar exp-bar"><span id="expBar"></span></div>
+      </div>
+    </section>
+
+    <section class="section card habits-strip">
+      <div class="strip-head">
+        <h2 class="section-title">每日习惯打卡</h2>
+        <form class="habit-form" id="habitForm">
+          <input class="input" id="habitName" placeholder="习惯名称" required />
+          <input class="input" id="habitGoal" placeholder="目标" required />
+          <select class="input" id="habitCategory">
+            <option>学习</option><option>健康</option><option>生活</option><option>财务</option><option>自我成长</option>
+          </select>
+          <button class="primary-btn" type="submit" id="habitSubmit">添加</button>
+        </form>
+      </div>
+      <div class="habit-list" id="habitList"></div>
+    </section>
+
+    <section class="board-layout">
+      <aside class="section card month-panel">
+        <div class="section-title">
+          <span>月份时间</span>
+          <span class="tag" id="monthTitle"></span>
+        </div>
+        <div class="plan-date-box">
+          <label class="small" for="planDate">当前计划日期</label>
+          <div class="plan-date-row">
+            <input type="date" id="planDate" />
+            <button class="date-pill" type="button" id="todayPlanBtn">今天</button>
+            <button class="date-pill" type="button" id="tomorrowPlanBtn">明天</button>
+          </div>
+          <div class="small" id="selectedDateText"></div>
+        </div>
+        <div class="calendar" id="calendar"></div>
+        <div class="overview">
+          <div class="mini-stat"><span class="small">计划日完成</span><b id="todayDone">0</b></div>
+          <div class="mini-stat"><span class="small">计划日任务</span><b id="todayTotal">0</b></div>
+          <div class="mini-stat"><span class="small">剩余任务</span><b id="remainTasks">0</b></div>
+          <div class="mini-stat"><span class="small">习惯完成</span><b id="habitDoneCount">0</b></div>
+        </div>
+      </aside>
+
+      <main class="board-main">
+        <section class="section card add-task-card">
+          <form class="task-form" id="taskForm">
+            <input class="input" id="taskName" placeholder="新增当前计划日任务" required />
+            <select class="input" id="taskCategory">
+              <option>工作</option><option>学习</option><option>生活</option><option>健康</option><option>其他</option>
+            </select>
+            <select class="input" id="taskQuadrant">
+              <option>重要且紧急</option><option>重要不紧急</option><option>不重要紧急</option><option>不重要不紧急</option>
+            </select>
+            <button class="primary-btn" type="submit">加入</button>
+          </form>
+        </section>
+        <div class="focus-title">
+          <div>
+            <h2 id="boardTitle">今日四象限战场</h2>
+            <p class="small" id="boardHint">把今天放进四格里，先打最值得打的小怪。</p>
+          </div>
+        </div>
+        <section class="card quadrant-board">
+          <div class="quadrant-grid" id="quadrantGrid"></div>
+        </section>
+      </main>
+    </section>
+
+    <section class="section card week-card">
+      <div class="section-title">
+        <span>本周数据统计</span>
+        <span class="small" id="peakDay"></span>
+      </div>
+      <div class="week-dashboard">
+        <div class="week-bars" id="weekBars"></div>
+        <div class="week-summary">
+          <div class="summary-card"><span class="small">本周总任务</span><b id="weekTotal">0</b></div>
+          <div class="summary-card"><span class="small">已完成</span><b id="weekDone">0</b></div>
+          <div class="summary-card"><span class="small">完成率</span><b id="weekRate">0%</b></div>
+          <div class="summary-card"><span class="small">连续记录</span><b id="recordStreak">1 天</b></div>
+        </div>
+      </div>
+    </section>
+
+    <div hidden>
+      <div id="taskList"></div>
+      <textarea id="memo"></textarea>
+    </div>
+  </div>
+
+  <script>
+    const STORE = "cuteMonsterTodoState.v1";
+    const todayKey = () => {
+      const d = new Date();
+      return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+    };
+    const addDaysKey = days => {
+      const d = new Date();
+      d.setDate(d.getDate() + days);
+      return formatDate(d);
+    };
+    const uid = () => crypto.randomUUID ? crypto.randomUUID() : String(Date.now() + Math.random());
+    const monsters = [
+      { name: "拖延怪", a: "#cdbdf7", b: "#ffd4df" },
+      { name: "焦虑怪", a: "#bfe5ff", b: "#e9ddff" },
+      { name: "懒懒兽", a: "#d4f4df", b: "#fff0b8" },
+      { name: "DDL恶魔", a: "#ff9fbd", b: "#ffd36d" },
+      { name: "奶茶诱惑怪", a: "#f1c28f", b: "#ffe2aa" }
+    ];
+    const quotes = [
+      "今天也不用完美，只要继续前进就很厉害。",
+      "你不是在赶任务，你是在升级自己。",
+      "先完成，再完美。小女孩今天也要赢！",
+      "把今天的小怪打跑，明天的你会感谢现在的你。",
+      "不用一下子变超强，完成一件事就已经在发光了。",
+      "焦虑先放旁边，先打掉眼前这一只小怪。"
+    ];
+    const roleMap = {
+      sunny: { label: "元气少女", prop: "✦", accent: "#ff9fbd" },
+      magic: { label: "魔法少女", prop: "月", accent: "#a994f0" },
+      cool: { label: "甜酷战士", prop: "⚡", accent: "#7ab7e8" },
+      bear: { label: "奶油小熊装", prop: "熊", accent: "#e8b35f" }
+    };
+    const outfitMap = {
+      pinkDress: { label: "粉粉小裙子", main: "#ffc3d6", soft: "#fff0f5", trim: "#ff7fa6" },
+      mintCape: { label: "薄荷披风", main: "#bdeed0", soft: "#f0fff6", trim: "#54bd82" },
+      blueUniform: { label: "浅蓝制服", main: "#bfe5ff", soft: "#eef8ff", trim: "#5b9ed8" },
+      bearSuit: { label: "奶油小熊装", main: "#ffdca8", soft: "#fff5df", trim: "#d99a3e" },
+      starRobe: { label: "星星魔法袍", main: "#cdbdf7", soft: "#f3eeff", trim: "#8b72d8" }
+    };
+    const skillMap = { 工作: "专注斩", 学习: "知识光波", 生活: "整理魔法", 健康: "元气回血", 其他: "灵感一击" };
+    const categoryClass = { 工作: "work", 学习: "study", 生活: "life", 健康: "health", 其他: "other" };
+    const quadrants = [
+      { key: "重要且紧急", no: "I", cls: "q1" },
+      { key: "重要不紧急", no: "II", cls: "q2" },
+      { key: "不重要紧急", no: "III", cls: "q3" },
+      { key: "不重要不紧急", no: "IV", cls: "q4" }
+    ];
+    const levels = [
+      { lv: 1, name: "新手冒险家", min: 0, next: 60 },
+      { lv: 2, name: "元气少女", min: 60, next: 140 },
+      { lv: 3, name: "时间管理小魔法师", min: 140, next: 240 },
+      { lv: 4, name: "DDL终结者", min: 240, next: 380 },
+      { lv: 5, name: "人生方向操作大师", min: 380, next: 520 }
+    ];
+
+    let state = loadState();
+    let selectedDate = state.selectedDate || todayKey();
+    let quickQuadrant = null;
+    let editingHabitId = null;
+
+    function makeTask(name, category, quadrant, date = selectedDate || todayKey()) {
+      return { id: uid(), name, category, quadrant, date, done: false, completedAt: null };
+    }
+
+    function makeHabit(name, goal, category) {
+      return { id: uid(), name, goal, category, checkins: [] };
+    }
+
+    function defaultState() {
+      const today = todayKey();
+      return {
+        role: "sunny",
+        outfit: "pinkDress",
+        exp: 0,
+        memo: "",
+        selectedDate: today,
+        quoteDate: today,
+        quote: quotes[Math.floor(Math.random() * quotes.length)],
+        monsterDate: today,
+        monster: monsters[Math.floor(Math.random() * monsters.length)],
+        tasks: [
+          makeTask("整理今天最重要的三件事", "工作", "重要且紧急", today),
+          makeTask("阅读 10 分钟", "学习", "重要不紧急", today),
+          makeTask("喝水 8 杯", "健康", "重要不紧急", today),
+          makeTask("整理桌面", "生活", "不重要紧急", today)
+        ],
+        habits: [
+          makeHabit("听 10 分钟新闻", "10 分钟", "学习"),
+          makeHabit("运动 20 分钟", "20 分钟", "健康"),
+          makeHabit("记账", "1 次", "财务"),
+          makeHabit("喝水", "8 杯", "健康"),
+          makeHabit("阅读 10 分钟", "10 分钟", "自我成长"),
+          makeHabit("早睡", "23:30 前", "健康")
+        ]
+      };
+    }
+
+    function loadState() {
+      const raw = localStorage.getItem(STORE);
+      if (!raw) return defaultState();
+      try {
+        const parsed = JSON.parse(raw);
+        const today = todayKey();
+        if (parsed.quoteDate !== today) {
+          parsed.quoteDate = today;
+          parsed.quote = quotes[Math.floor(Math.random() * quotes.length)];
+        }
+        if (parsed.monsterDate !== today) {
+          parsed.monsterDate = today;
+          parsed.monster = monsters[Math.floor(Math.random() * monsters.length)];
+        }
+        return { ...defaultState(), ...parsed, tasks: parsed.tasks || [], habits: parsed.habits || [] };
+      } catch {
+        return defaultState();
+      }
+    }
+
+    function saveState() {
+      state.selectedDate = selectedDate;
+      localStorage.setItem(STORE, JSON.stringify(state));
+    }
+    function todayTasks() { return state.tasks.filter(task => task.date === selectedDate); }
+
+    function toast(message) {
+      const wrap = document.getElementById("toastWrap");
+      const item = document.createElement("div");
+      item.className = "toast";
+      item.textContent = message;
+      wrap.appendChild(item);
+      setTimeout(() => {
+        item.style.opacity = "0";
+        item.style.transform = "translateY(-8px)";
+        setTimeout(() => item.remove(), 220);
+      }, 2600);
+    }
+
+    function celebrate() {
+      const box = document.getElementById("confetti");
+      const icons = ["🎉", "✨", "🌟", "💜", "🍬", "🌸"];
+      for (let i = 0; i < 32; i++) {
+        const s = document.createElement("span");
+        s.textContent = icons[Math.floor(Math.random() * icons.length)];
+        s.style.left = Math.random() * 100 + "vw";
+        s.style.animationDelay = Math.random() * 0.35 + "s";
+        box.appendChild(s);
+        setTimeout(() => s.remove(), 2200);
+      }
+    }
+
+    function getLevel() {
+      let current = levels[0];
+      for (const level of levels) if (state.exp >= level.min) current = level;
+      return current;
+    }
+
+    function updateHero() {
+      const role = roleMap[state.role] || roleMap.sunny;
+      const outfit = outfitMap[state.outfit] || outfitMap.pinkDress;
+      const level = getLevel();
+      const currentExp = state.exp - level.min;
+      const need = level.next - level.min;
+      const avatar = document.getElementById("heroAvatar");
+      avatar.style.setProperty("--hero-accent", role.accent);
+      avatar.style.setProperty("--outfit-main", outfit.main);
+      avatar.style.setProperty("--outfit-soft", outfit.soft);
+      avatar.style.setProperty("--outfit-trim", outfit.trim);
+      avatar.innerHTML = `
+        <span class="person stage-${level.lv}">
+          <span class="person-hair"></span>
+          <span class="person-face"></span>
+          <span class="person-blush"></span>
+          <span class="person-clip"></span>
+          <span class="person-body"></span>
+          <span class="person-legs"></span>
+          <span class="person-shoes"></span>
+          <span class="person-accessory">${role.prop}</span>
+        </span>
+      `;
+      document.getElementById("roleSelect").value = state.role;
+      document.getElementById("outfitSelect").value = state.outfit || "pinkDress";
+      document.getElementById("levelName").textContent = `Lv.${level.lv} ${level.name}`;
+      document.getElementById("expText").textContent = `${currentExp} / ${need} EXP`;
+      document.getElementById("expBar").style.width = Math.min(100, Math.round((currentExp / need) * 100)) + "%";
+      const tasks = todayTasks();
+      const done = tasks.filter(t => t.done).length;
+      document.getElementById("todayDone").textContent = done;
+      document.getElementById("todayTotal").textContent = tasks.length;
+      document.getElementById("remainTasks").textContent = Math.max(0, tasks.length - done);
+    }
+
+    function updatePlanDateUI() {
+      const input = document.getElementById("planDate");
+      if (input) input.value = selectedDate;
+
+      const label = document.getElementById("selectedDateText");
+      const title = document.getElementById("boardTitle");
+      const hint = document.getElementById("boardHint");
+      const today = todayKey();
+      const tomorrow = addDaysKey(1);
+      const dateText = formatChineseDate(selectedDate);
+      const relation = selectedDate === today ? "今天" : selectedDate === tomorrow ? "明天" : "选中日期";
+
+      if (label) label.textContent = `${relation} · ${dateText}`;
+      if (title) title.textContent = `${relation}四象限战场`;
+      if (hint) hint.textContent = selectedDate === today
+        ? "把今天放进四格里，先打最值得打的小怪。"
+        : "提前把计划放好，明天醒来就能直接开打。";
+    }
+
+    function updateMonster() {
+      const tasks = todayTasks();
+      const done = tasks.filter(t => t.done).length;
+      const maxHp = Math.max(20, tasks.length * 20);
+      const hp = tasks.length === 0 ? maxHp : Math.max(0, maxHp - done * 20);
+      const monster = document.getElementById("monsterEmoji");
+      monster.style.setProperty("--monster-a", state.monster.a || "#cdbdf7");
+      monster.style.setProperty("--monster-b", state.monster.b || "#ffd4df");
+      monster.innerHTML = hp === 0 && tasks.length
+        ? `<span style="position:absolute;inset:0;display:grid;place-items:center;font-size:42px;">💫</span>`
+        : `<span class="monster-cheek left"></span><span class="monster-cheek right"></span><span class="monster-mouth"></span>`;
+      document.getElementById("monsterName").textContent = state.monster.name;
+      document.getElementById("monsterMeta").textContent = `HP ${hp} / ${maxHp}`;
+      document.getElementById("hpBar").style.width = Math.round((hp / maxHp) * 100) + "%";
+      document.getElementById("victoryText").classList.toggle("show", tasks.length > 0 && done === tasks.length);
+    }
+
+    function renderTasks() {
+      const list = document.getElementById("taskList");
+      const tasks = todayTasks();
+      if (!tasks.length) {
+        list.innerHTML = `<div class="empty">今天还没有任务，小怪正在悄悄打盹。</div>`;
+        return;
+      }
+      list.innerHTML = tasks.map(task => `
+        <div class="task-item ${task.done ? "done" : ""}" data-id="${task.id}">
+          <input type="checkbox" ${task.done ? "checked" : ""} data-action="toggle-task" />
+          <div class="task-main">
+            <div class="task-name">${escapeHtml(task.name)}</div>
+            <div class="tags">
+              <span class="tag ${categoryClass[task.category]}">${task.category}</span>
+              <span class="tag">${task.quadrant}</span>
+              <span class="tag">招式：${skillMap[task.category]}</span>
+            </div>
+          </div>
+          <span class="small">${task.done ? "已命中" : "待出招"}</span>
+          <button class="danger-btn" data-action="delete-task">删除</button>
+        </div>
+      `).join("");
+    }
+
+    function renderQuadrants() {
+      const grid = document.getElementById("quadrantGrid");
+      const tasks = todayTasks();
+      grid.innerHTML = quadrants.map(q => {
+        const items = tasks.filter(t => t.quadrant === q.key);
+        const body = items.length ? items.map(task => `
+          <div class="quad-task ${task.done ? "done" : ""}" data-id="${task.id}">
+            <input type="checkbox" ${task.done ? "checked" : ""} data-action="toggle-task" />
+            <span>${escapeHtml(task.name)}</span>
+            <button class="quad-delete" title="删除任务" data-action="delete-task">×</button>
+          </div>
+        `).join("") : `<div class="small">这里暂时空空的。</div>`;
+        return `
+          <div class="quad ${q.cls}">
+            <div class="quad-head">
+              <div class="quad-title"><span class="quad-mark">${q.no}</span><span>${q.key}</span></div>
+              <button class="icon-btn" title="快速添加" data-action="quick-add" data-quadrant="${q.key}">+</button>
+            </div>
+            ${body}
+          </div>
+        `;
+      }).join("");
+    }
+
+    function toggleTask(id) {
+      const task = state.tasks.find(t => t.id === id);
+      if (!task) return;
+      const wasAllDone = todayTasks().length > 0 && todayTasks().every(t => t.done);
+      task.done = !task.done;
+      task.completedAt = task.done ? new Date().toISOString() : null;
+      state.exp = Math.max(0, state.exp + (task.done ? 20 : -20));
+      saveState();
+      render();
+      const taskEl = document.querySelector(`.task-item[data-id="${id}"]`);
+      const monsterEl = document.getElementById("monsterEmoji");
+      if (taskEl) taskEl.classList.add("flash");
+      monsterEl.classList.add("hit");
+      setTimeout(() => monsterEl.classList.remove("hit"), 420);
+      if (task.done) {
+        const lines = [
+          `你释放了【${skillMap[task.category]}】！${state.monster.name}受到 20 点伤害！`,
+          `你完成了一个${task.category}任务，${skillMap[task.category]}命中成功！`,
+          "又解决一件事！你真的在慢慢变强！"
+        ];
+        toast(lines[Math.floor(Math.random() * lines.length)]);
+      } else {
+        toast("任务回到待完成，小怪回血了一点点。");
+      }
+      const isAllDone = todayTasks().length > 0 && todayTasks().every(t => t.done);
+      if (!wasAllDone && isAllDone) celebrate();
+    }
+
+    function deleteTask(id) {
+      state.tasks = state.tasks.filter(t => t.id !== id);
+      saveState();
+      render();
+      toast("任务已移出今日战场。");
+    }
+
+    function renderHabits() {
+      const list = document.getElementById("habitList");
+      const today = todayKey();
+      if (!state.habits.length) {
+        list.innerHTML = `<div class="empty">还没有习惯，可以先添加一个小小目标。</div>`;
+        document.getElementById("habitDoneCount").textContent = "0/0";
+        return;
+      }
+      const doneCount = state.habits.filter(h => h.checkins.includes(today)).length;
+      document.getElementById("habitDoneCount").textContent = `${doneCount}/${state.habits.length}`;
+      list.innerHTML = state.habits.map(habit => {
+        const done = habit.checkins.includes(today);
+        return `
+          <div class="habit-card" data-id="${habit.id}">
+            <div class="habit-top">
+              <div>
+                <div class="habit-name">${escapeHtml(habit.name)}</div>
+                <div class="small">${escapeHtml(habit.goal)} · ${habit.category} · 连续 ${habitStreak(habit)} 天</div>
+              </div>
+              <div class="habit-actions">
+                <button class="tiny-btn ${done ? "done" : ""}" data-action="check-habit">${done ? "今日已完成" : "打卡"}</button>
+                <button class="tiny-btn" data-action="edit-habit">编辑</button>
+                <button class="tiny-btn" data-action="delete-habit">删除</button>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function habitStreak(habit) {
+      const dates = new Set(habit.checkins);
+      let count = 0;
+      const d = new Date(todayKey() + "T00:00:00");
+      while (dates.has(formatDate(d))) {
+        count++;
+        d.setDate(d.getDate() - 1);
+      }
+      return count;
+    }
+
+    function checkHabit(id) {
+      const habit = state.habits.find(h => h.id === id);
+      const today = todayKey();
+      if (!habit || habit.checkins.includes(today)) return;
+      habit.checkins.push(today);
+      saveState();
+      renderHabits();
+      renderWeekStats();
+      toast("又连续坚持了一天，小女孩的能量值 +1！");
+    }
+
+    function editHabit(id) {
+      const habit = state.habits.find(h => h.id === id);
+      if (!habit) return;
+      editingHabitId = id;
+      document.getElementById("habitName").value = habit.name;
+      document.getElementById("habitGoal").value = habit.goal;
+      document.getElementById("habitCategory").value = habit.category;
+      document.getElementById("habitSubmit").textContent = "保存";
+    }
+
+    function deleteHabit(id) {
+      state.habits = state.habits.filter(h => h.id !== id);
+      saveState();
+      renderHabits();
+      renderWeekStats();
+      toast("习惯已删除。");
+    }
+
+    function renderCalendar() {
+      const box = document.getElementById("calendar");
+      const now = new Date();
+      const monthTitle = document.getElementById("monthTitle");
+      if (monthTitle) monthTitle.textContent = `${now.getFullYear()} · ${String(now.getMonth() + 1).padStart(2, "0")}`;
+      const first = new Date(now.getFullYear(), now.getMonth(), 1);
+      const startDay = first.getDay() || 7;
+      const days = new Date(now.getFullYear(), now.getMonth() + 1, 0).getDate();
+      const labels = ["一", "二", "三", "四", "五", "六", "日"];
+      const cells = labels.map(d => `<div>${d}</div>`);
+      for (let i = 1; i < startDay; i++) cells.push(`<div></div>`);
+      const selected = new Date(selectedDate + "T00:00:00");
+      for (let day = 1; day <= days; day++) {
+        const cellDate = formatDate(new Date(now.getFullYear(), now.getMonth(), day));
+        const classes = [
+          day === now.getDate() ? "today" : "",
+          cellDate === selectedDate && selected.getMonth() === now.getMonth() ? "selected" : ""
+        ].filter(Boolean).join(" ");
+        cells.push(`<div class="${classes}">${day}</div>`);
+      }
+      box.innerHTML = cells.join("");
+    }
+
+    function formatChineseDate(key) {
+      const d = new Date(key + "T00:00:00");
+      const week = ["周日", "周一", "周二", "周三", "周四", "周五", "周六"][d.getDay()];
+      return `${d.getMonth() + 1}月${d.getDate()}日 ${week}`;
+    }
+
+    function weekStart(date = new Date()) {
+      const d = new Date(date);
+      const day = d.getDay() || 7;
+      d.setHours(0, 0, 0, 0);
+      d.setDate(d.getDate() - day + 1);
+      return d;
+    }
+
+    function renderWeekStats() {
+      const start = weekStart();
+      const days = Array.from({ length: 7 }, (_, i) => {
+        const d = new Date(start);
+        d.setDate(start.getDate() + i);
+        return d;
+      });
+      const keys = days.map(formatDate);
+      const names = ["周一", "周二", "周三", "周四", "周五", "周六", "周日"];
+      const createdThisWeek = state.tasks.filter(t => keys.includes(t.date));
+      const doneCounts = keys.map(key => state.tasks.filter(t => t.completedAt && t.completedAt.slice(0, 10) === key).length);
+      const total = createdThisWeek.length;
+      const done = doneCounts.reduce((a, b) => a + b, 0);
+      const max = Math.max(1, ...doneCounts);
+      document.getElementById("weekBars").innerHTML = doneCounts.map((count, i) => `
+        <div class="day-bar">
+          <div class="bar-col" style="height:${Math.max(8, count / max * 110)}px;"></div>
+          <span>${count}</span>
+          <span>${names[i]}</span>
+        </div>
+      `).join("");
+      document.getElementById("weekTotal").textContent = total;
+      document.getElementById("weekDone").textContent = done;
+      document.getElementById("weekRate").textContent = total ? Math.round(done / total * 100) + "%" : "0%";
+      const peak = doneCounts.reduce((best, n, i) => n > doneCounts[best] ? i : best, 0);
+      document.getElementById("peakDay").textContent = done
+        ? `本周高峰：${names[peak]}，完成 ${doneCounts[peak]} 件事！`
+        : "本周还没有完成记录，第一件事会点亮这里。";
+      document.getElementById("recordStreak").textContent = recordStreak() + " 天";
+    }
+
+    function recordStreak() {
+      const dates = new Set([
+        ...state.tasks.map(t => t.date),
+        ...state.tasks.filter(t => t.completedAt).map(t => t.completedAt.slice(0, 10)),
+        ...state.habits.flatMap(h => h.checkins)
+      ]);
+      let count = 0;
+      const d = new Date(todayKey() + "T00:00:00");
+      while (dates.has(formatDate(d))) {
+        count++;
+        d.setDate(d.getDate() - 1);
+      }
+      return Math.max(1, count);
+    }
+
+    function formatDate(d) {
+      return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+    }
+
+    function escapeHtml(str) {
+      return String(str).replace(/[&<>"']/g, char => ({
+        "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#039;"
+      }[char]));
+    }
+
+    function render() {
+      updatePlanDateUI();
+      updateHero();
+      updateMonster();
+      renderTasks();
+      renderQuadrants();
+      renderHabits();
+      document.getElementById("quoteText").textContent = state.quote;
+      renderCalendar();
+      renderWeekStats();
+      document.getElementById("memo").value = state.memo || "";
+    }
+
+    document.getElementById("taskForm").addEventListener("submit", event => {
+      event.preventDefault();
+      const name = document.getElementById("taskName").value.trim();
+      if (!name) return;
+      state.tasks.unshift(makeTask(name, document.getElementById("taskCategory").value, document.getElementById("taskQuadrant").value, selectedDate));
+      document.getElementById("taskName").value = "";
+      saveState();
+      render();
+      toast(`新任务已加入 ${formatChineseDate(selectedDate)}。`);
+    });
+
+    document.getElementById("planDate").addEventListener("change", event => {
+      selectedDate = event.target.value || todayKey();
+      saveState();
+      render();
+      toast(`已切换到 ${formatChineseDate(selectedDate)} 的计划。`);
+    });
+
+    document.getElementById("todayPlanBtn").addEventListener("click", () => {
+      selectedDate = todayKey();
+      saveState();
+      render();
+      toast("已回到今天的计划。");
+    });
+
+    document.getElementById("tomorrowPlanBtn").addEventListener("click", () => {
+      selectedDate = addDaysKey(1);
+      saveState();
+      render();
+      toast("已切换到明天的计划。");
+    });
+
+    document.body.addEventListener("click", event => {
+      const actionEl = event.target.closest("[data-action]");
+      if (!actionEl) return;
+      const action = actionEl.dataset.action;
+      const owner = actionEl.closest("[data-id]");
+      const id = owner ? owner.dataset.id : null;
+      if (action === "toggle-task" && id) toggleTask(id);
+      if (action === "delete-task" && id) deleteTask(id);
+      if (action === "quick-add") {
+        quickQuadrant = actionEl.dataset.quadrant;
+        document.getElementById("quickTaskName").value = "";
+        document.getElementById("quickModal").classList.add("show");
+        document.getElementById("quickTaskName").focus();
+      }
+      if (action === "check-habit" && id) checkHabit(id);
+      if (action === "edit-habit" && id) editHabit(id);
+      if (action === "delete-habit" && id) deleteHabit(id);
+    });
+
+    document.getElementById("saveQuick").addEventListener("click", () => {
+      const name = document.getElementById("quickTaskName").value.trim();
+      if (!name || !quickQuadrant) return;
+      state.tasks.unshift(makeTask(name, "其他", quickQuadrant, selectedDate));
+      saveState();
+      render();
+      document.getElementById("quickModal").classList.remove("show");
+      toast(`四象限任务已添加到 ${formatChineseDate(selectedDate)}。`);
+    });
+
+    document.getElementById("cancelQuick").addEventListener("click", () => {
+      document.getElementById("quickModal").classList.remove("show");
+    });
+
+    document.getElementById("quickModal").addEventListener("click", event => {
+      if (event.target.id === "quickModal") document.getElementById("quickModal").classList.remove("show");
+    });
+
+    document.getElementById("memo").addEventListener("input", event => {
+      state.memo = event.target.value;
+      saveState();
+    });
+
+    document.getElementById("roleSelect").addEventListener("change", event => {
+      state.role = event.target.value;
+      saveState();
+      updateHero();
+      toast(`已切换为：${roleMap[state.role].label}`);
+    });
+
+    document.getElementById("outfitSelect").addEventListener("change", event => {
+      state.outfit = event.target.value;
+      saveState();
+      updateHero();
+      toast(`已换上：${outfitMap[state.outfit].label}`);
+    });
+
+    document.getElementById("changeQuote").addEventListener("click", () => {
+      const pool = quotes.filter(q => q !== state.quote);
+      state.quote = pool[Math.floor(Math.random() * pool.length)];
+      state.quoteDate = todayKey();
+      saveState();
+      document.getElementById("quoteText").textContent = state.quote;
+    });
+
+    document.getElementById("habitForm").addEventListener("submit", event => {
+      event.preventDefault();
+      const name = document.getElementById("habitName").value.trim();
+      const goal = document.getElementById("habitGoal").value.trim();
+      const category = document.getElementById("habitCategory").value;
+      if (!name || !goal) return;
+      if (editingHabitId) {
+        const habit = state.habits.find(h => h.id === editingHabitId);
+        if (habit) {
+          habit.name = name;
+          habit.goal = goal;
+          habit.category = category;
+        }
+        editingHabitId = null;
+        document.getElementById("habitSubmit").textContent = "添加";
+        toast("习惯已更新。");
+      } else {
+        state.habits.unshift(makeHabit(name, goal, category));
+        toast("新习惯已加入每日打卡。");
+      }
+      event.target.reset();
+      saveState();
+      renderHabits();
+      renderWeekStats();
+    });
+
+    render();
+  </script>
+</body>
+</html>
